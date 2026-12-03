@@ -1,0 +1,48 @@
+# ---------- Unity 生成目录 ----------
+/[Ll]ibrary/
+/[Tt]emp/
+/[Oo]bj/
+/[Bb]uild/
+/[Bb]uilds/
+/[Ll]ogs/
+/[Uu]ser[Ss]ettings/
+/[Mm]emoryCaptures/
+/[Rr]ecordings/
+
+# ---------- IDE / 工程文件 ----------
+*.csproj
+*.unityproj
+*.sln
+*.suo
+*.user
+*.userprefs
+*.pidb
+*.booproj
+*.svd
+*.pdb
+*.mdb
+*.opendb
+*.VC.db
+.vs/
+.idea/
+.vscode/
+
+# ---------- 系统垃圾 ----------
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ==========================================================
+# 只发布「卡牌战斗」相关代码：
+#   Battle / Cards / Roguelike / Common / UI
+# 对话系统（Dialogue）、背包系统（Backpack）以及全部美术、
+# 音频、预制体、ScriptableObject 资产都不进入仓库。
+# ==========================================================
+/Assets/*
+!/Assets/Scripts/
+/Assets/Scripts/*
+!/Assets/Scripts/Battle/
+!/Assets/Scripts/Cards/
+!/Assets/Scripts/Roguelike/
+!/Assets/Scripts/Common/
+!/Assets/Scripts/UI/
