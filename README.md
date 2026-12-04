@@ -217,9 +217,50 @@ targetSettings (None / SingleEnemy / AllEnemies)
 
 也就是说：**这是一份用于代码阅读的节选**，不是可运行工程。完整工程在作者本地。
 
+
 ## 8. 构建与运行
 
-无。本仓库不含场景、预制体与配置资产，Unity 打开后会报脚本引用缺失，属预期。
+**本仓库没有可运行工程**：不含场景、预制体、ScriptableObject 配置与任何美术 / 音频。
+clone 后在 Unity 里打开，只会看到一堆「脚本引用丢失」的空场景。这是有意为之的代码节选。
+
+### 8.1 想看实际效果
+
+暂无公开的可玩构建——这一段完整战斗依赖 `Dialogue/`（场景串联）与 `Backpack/`（玩家卡组）两个未收录模块。
+可以先读 §1 的回合循环和 §2 的操作表，再按 §8.2 的导航读代码。
+
+### 8.2 想读代码：不需要打开 Unity
+
+| 想知道什么 | 从这里开始 |
+| --- | --- |
+| 一回合怎么推进 | `Assets/Scripts/Roguelike/TurnController.cs` |
+| 牌堆 / 能量 / 格挡 / 伤害结算 | `Assets/Scripts/Battle/BattleManager.cs` |
+| 卡牌怎么用数据驱动效果 | `Assets/Scripts/Cards/CardData.cs` 的 `Execute(BattleContext)` |
+| 拖拽手感怎么调的 | `Assets/Scripts/Cards/CardDragController.cs`（阈值 / 替身 / 目标高亮 / 手牌排布） |
+| 敌人意图怎么刷新与执行 | `Assets/Scripts/Battle/Enemy.cs` + `EnemyManager.cs` |
+| 对象池 | `Assets/Scripts/Common/ObjectPool.cs` |
+
+### 8.3 对象池的实测数据
+
+在完整工程里用 `ProfilerRecorder` 抓 `GC Allocated In Frame`，对「每次 Instantiate / Destroy」
+与「走对象池」各跑 300 帧（Unity 2022.3.42f1c1，Editor / Mono 环境，批处理模式无渲染）：
+
+| 方式 | 每次生成 GC 分配 | 平均帧时间 |
+| --- | --- | --- |
+| `Instantiate` + `Destroy` | **1.94 KB** | 0.40 ms |
+| `ObjectPool<T>` | **0.15 KB** | 0.35 ms |
+
+**降低约 92%（13 倍）**。绝对值会随平台与构建方式变化，量级关系稳定。
+
+### 8.4 想在自己的工程里复现
+
+1. Unity **2022.3.42f1c1**，UGUI + TextMeshPro 3.0.6，输入用旧版 Input Manager（`activeInputHandler = 0`）。
+2. 装 **DOTween**——`CardDisplay` / `Enemy` 的血条与卡牌动画依赖 `DG.Tweening`，缺了编译不过。
+3. 把 `Battle/`、`Cards/`、`Roguelike/`、`Common/`、`UI/` 拷进 `Assets/Scripts`。
+4. 需要自己补的部分：
+   - `CardData` / `EnemyData` / `EnemyAction` 的 SO 资产；
+   - `CardDisplay` 预制体与 `dragGhostPrefab`；
+   - 一个挂了 `BattleManager` + `TurnController` + `EnemyManager` 的场景；
+   - `TurnController.LoadPlayerDeck()` 依赖 `PlayerCollection`，先用桩函数返回一副固定卡组即可跑通。
 
 ## 9. 已知限制 / 路线图
 
